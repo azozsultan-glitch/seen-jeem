@@ -111,7 +111,7 @@ input,select{font:inherit;font-size:16px}
     <select id="secSel"><option value="30">30 ثانية</option><option value="45">45 ثانية</option><option value="60">60 ثانية</option><option value="90">90 ثانية</option></select>
   </div>
   <div class="opt"><label for="diffSel">الصعوبة</label>
-    <select id="diffSel"><option value="hard">صعب</option><option value="easy">عادي (للصغار والمبتدئين)</option></select>
+    <select id="diffSel"><option value="mid">متوسط</option><option value="easy">سهل (للصغار)</option><option value="hard">صعب جداً (للخبراء)</option></select>
   </div>
   <div class="chead"><h2>اختر 6 فئات <b id="selN">0</b>/6</h2>
     <div style="display:flex;gap:8px"><button class="ghost" id="rndCats">عشوائي</button><button class="ghost" id="clrCats">مسح</button></div>
@@ -2934,11 +2934,12 @@ const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const byId=id=>C.find(c=>c.id===id)||U.find(c=>c.id===id);
 // أرقام أسئلة مستوى معيّن داخل الفئة
-const tierOf=l=>l+(S.diff==="easy"?0:1); // الوضع الصعب يرفع كل مستوى طبقة
-const lvlIdx=(c,l)=>{if(c.u)return c.q.map((x,i)=>x.l===l?i:-1).filter(i=>i>=0);const per=c.q.length/4,t=tierOf(l);return[...Array(per).keys()].map(x=>t*per+x)};
+// طبقات الصعوبة لكل مستوى: سهل = طبقة واحدة، متوسط = خليط طبقتين، صعب = الطبقة الأعلى
+const tiersOf=l=>S.diff==="easy"?[l]:S.diff==="hard"?[l+1]:[l,l+1];
+const lvlIdx=(c,l)=>{if(c.u)return c.q.map((x,i)=>x.l===l?i:-1).filter(i=>i>=0);const per=c.q.length/4;return tiersOf(l).flatMap(t=>[...Array(per).keys()].map(x=>t*per+x))};
 const ready=c=>[0,1,2].every(l=>lvlIdx(c,l).length>=2);
 const qOf=(c,i)=>{const x=c&&c.q[i];if(!x)return null;return Array.isArray(x)?{q:x[0],a:x[1]}:x};
-const fresh=()=>{const nm=get("sj-names")||["الفريق الأول","الفريق الثاني"];return{scr:"home",t:[{n:nm[0],s:0,ll:{}},{n:nm[1],s:0,ll:{}}],sel:[],sec:60,diff:get("sj-diff")||"hard",b:[],turn:0,hist:[],cur:null,ed:null}};
+const fresh=()=>{const nm=get("sj-names")||["الفريق الأول","الفريق الثاني"];return{scr:"home",t:[{n:nm[0],s:0,ll:{}},{n:nm[1],s:0,ll:{}}],sel:[],sec:60,diff:get("sj-diff2")||"mid",b:[],turn:0,hist:[],cur:null,ed:null}};
 let S=fresh(),tick=null,ac=null,dlgYes=null;
 const urls=new WeakMap();
 const url=b=>{if(!b)return"";let u=urls.get(b);if(!u){u=URL.createObjectURL(b);urls.set(b,u)}return u};
@@ -2958,11 +2959,11 @@ async function shrink(file){
     return await new Promise(r=>cv.toBlob(b=>r(b||file),"image/jpeg",.85))}catch(e){return file}
 }
 
-function save(){if(S.b.length&&S.scr!=="end")put("sj-game5",S)}
+function save(){if(S.b.length&&S.scr!=="end")put("sj-game6",S)}
 function show(id){for(const s of document.querySelectorAll(".scr"))s.classList.toggle("on",s.id===id)}
 function render(){
   show(S.scr);
-  if(S.scr==="home")$("goResume").hidden=!(get("sj-game5")?.b?.length);
+  if(S.scr==="home")$("goResume").hidden=!(get("sj-game6")?.b?.length);
   if(S.scr==="setup")rSetup();
   if(S.scr==="board")rBoard();
   if(S.scr==="end")rEnd();
@@ -2981,20 +2982,20 @@ function rSetup(){
   $("startBtn").disabled=S.sel.length!==6;
 }
 function newBoard(){
-  const used=get("sj-u5")||{};
+  const used=get("sj-u6")||{};
   S.b=S.sel.map(id=>{
-    const c=byId(id),cells=[];
+    const c=byId(id),cells=[],taken=[];
     for(let l=0;l<3;l++){
-      const key=id+"|"+(c.u?l:"t"+tierOf(l)),all=lvlIdx(c,l);let u=(used[key]||[]).filter(x=>all.includes(x));
+      const key=id+"|"+(c.u?l:"t"+tiersOf(l).join("")),all=lvlIdx(c,l).filter(x=>!taken.includes(x));let u=(used[key]||[]).filter(x=>all.includes(x));
       let pool=all.filter(x=>!u.includes(x));
       if(pool.length<2){u=[];pool=all.slice()}
       const pick=shuffle(pool).slice(0,2);
       used[key]=u.concat(pick);
-      pick.forEach(x=>cells.push({l,q:x,d:0,by:-1}));
+      pick.forEach(x=>{taken.push(x);cells.push({l,q:x,d:0,by:-1})});
     }
     return{c:id,cells};
   });
-  put("sj-u5",used);
+  put("sj-u6",used);
 }
 function startGame(){
   S.sel=S.sel.filter(id=>byId(id)&&ready(byId(id)));
@@ -3003,7 +3004,7 @@ function startGame(){
   S.t[1].n=$("t2n").value.trim()||"الفريق الثاني";
   put("sj-names",[S.t[0].n,S.t[1].n]);
   S.sec=+$("secSel").value||60;
-  S.diff=$("diffSel").value==="easy"?"easy":"hard";put("sj-diff",S.diff);
+  S.diff=["easy","mid","hard"].includes($("diffSel").value)?$("diffSel").value:"mid";put("sj-diff2",S.diff);
   S.t.forEach(t=>{t.s=0;t.ll={}});
   S.turn=0;S.hist=[];S.cur=null;
   newBoard();S.scr="board";save();render();scrollTo(0,0);
@@ -3088,7 +3089,7 @@ function award(w){
   if(c.used.hole&&w===S.turn){S.t[1-w].s-=p;h.hole=1}
   cell.d=1;cell.by=w;S.hist.push(h);
   S.turn=1-S.turn;S.cur=null;clearInterval(tick);
-  if(allDone()){S.scr="end";del("sj-game5")}
+  if(allDone()){S.scr="end";del("sj-game6")}
   save();render();
 }
 function undo(){
@@ -3153,7 +3154,7 @@ document.addEventListener("click",e=>{
   const id=t.id,c=S.cur;
   if(t.classList.contains("tvBtn")){setTV(!document.documentElement.classList.contains("tv"));return}
   if(id==="goNew"){const k=S.sel;S=fresh();S.sel=k.length?k:[];S.scr="setup";render();fillSetup();scrollTo(0,0)}
-  else if(id==="goResume"){const g=get("sj-game5");if(g){S=g;render();if(S.cur)startTick()}}
+  else if(id==="goResume"){const g=get("sj-game6");if(g){S=g;render();if(S.cur)startTick()}}
   else if(id==="backHome"){S.scr="home";render()}
   else if(id==="goMine"||id==="toMine"){S.back=S.scr;S.scr="mine";S.ed=null;render();scrollTo(0,0)}
   else if(id==="mineBack"){if(S.ed){S.ed=null;render()}else{S.scr=S.back==="setup"?"setup":"home";render();if(S.scr==="setup")fillSetup()}}
@@ -3170,7 +3171,7 @@ document.addEventListener("click",e=>{
   else if(t.dataset.g!=null){openQ(+t.dataset.g,+t.dataset.k)}
   else if(t.dataset.adj!=null){S.t[+t.dataset.adj].s+=+t.dataset.v;save();rBoard()}
   else if(id==="undoBtn"){if(S.hist.length)ask("تبي تتراجع عن آخر سؤال وترجع نقاطه؟",undo,"تراجع")}
-  else if(id==="endBtn"){ask("تبي تنهي اللعبة وتعرض النتيجة؟",()=>{S.cur=null;S.scr="end";del("sj-game5");render()},"إنهاء")}
+  else if(id==="endBtn"){ask("تبي تنهي اللعبة وتعرض النتيجة؟",()=>{S.cur=null;S.scr="end";del("sj-game6");render()},"إنهاء")}
   else if(id==="againBtn"){const keep=[S.t[0].n,S.t[1].n],sec=S.sec,df=S.diff;S=fresh();S.t[0].n=keep[0];S.t[1].n=keep[1];S.sec=sec;S.diff=df;S.scr="setup";render();fillSetup();scrollTo(0,0)}
   else if(id==="homeBtn"){S=fresh();render()}
   else if(id==="dlgYes"){$("dlg").hidden=true;const f=dlgYes;dlgYes=null;f&&f()}
