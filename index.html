@@ -56,6 +56,7 @@ input,select{font:inherit;font-size:16px}
   <div class="acts">
     <button class="btn" id="goNew">لعبة جديدة</button>
     <button class="ghost" id="goResume" hidden>كمّل اللعبة السابقة</button>
+    <button class="ghost tvBtn">وضع التلفزيون</button>
   </div>
   <details>
     <summary>طريقة اللعب</summary>
@@ -141,7 +142,8 @@ input,select{font:inherit;font-size:16px}
 .cell.by0{background:var(--a)}.cell.by1{background:var(--b)}
 </style>
 <div id="sb"></div>
-<div class="bbar"><span id="turnLbl"></span><button class="ghost" id="undoBtn">تراجع</button><button class="ghost" id="endBtn">إنهاء</button></div>
+<div class="bbar"><span id="turnLbl"></span><button class="ghost tvBtn">تلفزيون</button><button class="ghost" id="undoBtn">تراجع</button><button class="ghost" id="endBtn">إنهاء</button></div>
+<p class="rot">لف الجوال بالعرض عشان تطلع اللعبة أوضح على التلفزيون.</p>
 <div id="grid"></div>
 </section>
 
@@ -181,13 +183,15 @@ input,select{font:inherit;font-size:16px}
 .qcard{background:var(--card);color:var(--ink);border-radius:22px;padding:26px 18px;font-size:clamp(22px,6.2vw,32px);font-weight:800;line-height:1.45;text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 var(--bg2)}
 .flag{font-size:clamp(96px,32vw,160px);line-height:1.1}
 .timer{display:flex;align-items:center;justify-content:center;gap:14px}
-.ring{position:relative;width:96px;height:96px;flex:none}
-.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.qm,.qs{display:contents}
+.who{order:1}.qcard{order:2}.timer{order:3}.llh{order:4}#qLL{order:5}#qNote{order:6}#qAns{order:7}#revBtn{order:8}.awh{order:9}#award{order:10}
+.ring{--r:96px;position:relative;width:var(--r);height:var(--r);flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:9}
 .ring .bgc{stroke:var(--glass)}
 .ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .ring.low .fg{stroke:#ff4d5e}
-.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:36px;padding-top:6px}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--r)*.38);padding-top:6%}
 .tctl{display:flex;flex-direction:column;gap:8px}
 .tctl button{padding:6px 14px;font-size:15px}
 .llh{font-size:14px;opacity:.85;margin-bottom:-6px}
@@ -208,8 +212,15 @@ input,select{font:inherit;font-size:16px}
 </style>
 <div class="in">
   <div class="qtop"><button class="x" id="qClose" aria-label="رجوع للوحة">×</button><b id="qCat"></b><span class="pts d" id="qPts"></span></div>
+  <div class="qm">
   <div class="who" id="qWho"></div>
   <div class="qcard" id="qText"></div>
+  <div id="qAns" hidden><small>الإجابة</small><div id="qAnsT"></div></div>
+  <button class="btn" id="revBtn">اعرض الإجابة</button>
+  <div class="awh" id="awh" hidden>مين جاوب صح؟</div>
+  <div id="award" hidden></div>
+  </div>
+  <div class="qs">
   <div class="timer">
     <div class="ring" id="tRing"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fg" id="tArc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span class="d" id="tNum"></span></div>
     <div class="tctl"><button class="ghost" id="tPause">إيقاف</button><button class="ghost" id="tReset">إعادة الوقت</button><button class="ghost" id="tSwap">حوّل للفريق الثاني</button></div>
@@ -217,13 +228,51 @@ input,select{font:inherit;font-size:16px}
   <div class="llh" id="qLLh"></div>
   <div id="qLL"></div>
   <p id="qNote"></p>
-  <div id="qAns" hidden><small>الإجابة</small><div id="qAnsT"></div></div>
-  <button class="btn" id="revBtn">اعرض الإجابة</button>
-  <div class="awh" id="awh" hidden>مين جاوب صح؟</div>
-  <div id="award" hidden></div>
+  </div>
 </div>
 </div>
 
+
+<style>
+/* ===== وضع التلفزيون: كل المقاسات تكبر مع عرض الشاشة ===== */
+.rot{display:none}
+html.tv .tvBtn{background:var(--acc);color:#2b0b15}
+html.tv #home .wrap{gap:3vh}
+html.tv .hero{max-width:min(720px,60vw)}
+html.tv #sb,html.tv .bbar,html.tv #grid{max-width:none}
+html.tv #sb{padding:1vh 2vw;gap:2vw}
+html.tv .tn{font-size:clamp(15px,2vw,40px)}
+html.tv .ts{font-size:clamp(34px,4.6vw,100px)}
+html.tv .lls span{font-size:clamp(13px,1.2vw,24px)}
+html.tv .bbar{padding:0 2vw 1vh}
+html.tv #turnLbl{font-size:clamp(17px,2.2vw,44px)}
+html.tv #grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:1vw;padding:0 2vw 2vh}
+html.tv .cc h3{font-size:clamp(13px,1.7vw,34px);min-height:0;padding:1vh .5vw}
+html.tv .cells{gap:.7vw;padding:.7vw}
+html.tv .cell{font-size:clamp(18px,3vw,64px);min-height:clamp(40px,13vh,170px)}
+html.tv .cell.done{font-size:clamp(12px,1.2vw,24px)}
+html.tv .qtop b{font-size:clamp(18px,2.2vw,44px)}
+html.tv .pts{font-size:clamp(26px,3.2vw,64px)}
+html.tv .qtop .x{width:clamp(44px,4vw,72px);min-height:clamp(44px,4vw,72px)}
+html.tv .who{font-size:clamp(16px,2vw,40px)}
+html.tv .qcard{font-size:clamp(22px,4vw,84px)}
+html.tv .flag{font-size:clamp(96px,24vh,320px)}
+html.tv #qAnsT{font-size:clamp(24px,4vw,84px)}
+html.tv #qAns small,html.tv .awh,html.tv .llh,html.tv #qNote{font-size:clamp(14px,1.6vw,32px)}
+html.tv #revBtn{font-size:clamp(20px,2.4vw,48px)}
+html.tv #award button{font-size:clamp(16px,2vw,40px);min-height:clamp(56px,10vh,140px)}
+html.tv #qLL button,html.tv .tctl button{font-size:clamp(14px,1.4vw,28px)}
+html.tv .ring{--r:clamp(96px,16vw,300px)}
+@media (orientation:portrait){html.tv .rot{display:block;margin:0 12px 10px;background:var(--acc);color:#2b0b15;border-radius:12px;padding:8px 12px;font-weight:700;text-align:center}}
+@media (orientation:landscape){
+html.tv #q .in{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,30vw,600px);grid-template-rows:auto 1fr;gap:1.5vh 2vw;padding:2vh 2vw}
+html.tv .qtop{grid-column:1/-1}
+html.tv .qm,html.tv .qs{display:flex;flex-direction:column;gap:1.5vh}
+html.tv .qcard{flex:1;min-height:30vh}
+html.tv .timer{flex-direction:column}
+html.tv .tctl{flex-direction:row;flex-wrap:wrap;justify-content:center}
+}
+</style>
 <div id="dlg" hidden>
 <style>
 #dlg{position:fixed;inset:0;z-index:40;background:rgba(10,0,4,.6);display:grid;place-items:center;padding:20px}
@@ -813,6 +862,7 @@ addEventListener("pointerdown",()=>{if(!ac){try{ac=new(window.AudioContext||wind
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   const id=t.id,c=S.cur;
+  if(t.classList.contains("tvBtn")){setTV(!document.documentElement.classList.contains("tv"));return}
   if(id==="goNew"){const k=S.sel;S=fresh();S.sel=k.length?k:[];S.scr="setup";render();fillSetup();scrollTo(0,0)}
   else if(id==="goResume"){const g=get("sj-game2");if(g){S=g;render();if(S.cur)startTick()}}
   else if(id==="backHome"){S.scr="home";render()}
@@ -847,6 +897,8 @@ document.addEventListener("input",e=>{if(e.target.id==="t1n")S.t[0].n=e.target.v
 document.addEventListener("change",e=>{if(e.target.id==="secSel")S.sec=+e.target.value});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden){$("dlg").hidden=true;dlgYes=null}});
 
+const setTV=on=>{document.documentElement.classList.toggle("tv",on);for(const b of document.querySelectorAll(".tvBtn"))b.textContent=document.getElementById("home").contains(b)?(on?"وضع التلفزيون: شغّال":"وضع التلفزيون"):(on?"جوال":"تلفزيون");put("sj-tv",on)};
+setTV(!!get("sj-tv"));
 $("nCats").textContent=C.length;$("nQs").textContent=C.reduce((a,c)=>a+c.q.length,0);
 render();
 }
